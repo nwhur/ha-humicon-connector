@@ -1,5 +1,21 @@
 # Changelog
 
+## [v1.2.0-edge] - 2026-12-29
+### Added
+- **Extended Hardware & Air-Quality Sensors (Input Registers 0~99, safe chunked polling ≤22 regs):**
+  - `binary_sensor` Dry-Out Mode (`Addr 69`, 10-min post-dehumidify drying) & Compressor (`Addr 90`)
+  - `sensor` Rotor State (`Addr 89`: Stopped / Low (Dehumidify) / High (Heat Exchange))
+  - `sensor` SA Fan Output (`Addr 64`, %) & EA Fan Output (`Addr 65`, %)
+  - `sensor` Refrigerant Pipe Temp (`Addr 60`, °C)
+  - `sensor` Indoor VOC Index (`Addr 15`) & Indoor PM1.0 (`Addr 19`, µg/m³)
+- **Alarm / Error Monitoring & Diagnostic Candidates:**
+  - `binary_sensor` Alarm Detected & `sensor` Alarm Detail (with `active_registers` JSON attributes) monitoring Input Registers `2, 11..12, 23..59`
+  - Diagnostic candidate sensors for non-volatile counters: `R0` (`Addr 0`), `R61` (`Addr 61`), `R98` (`Addr 98`)
+
+### Fixed
+- **RC Lock Read Address Bug:** Polled Holding Registers `0..15` (`0x03`, count=16) and mapped `rc_lock` state from `Addr 14` (matching write `0x06 Addr 14`) instead of `Addr 0`, plus immediate `0x06 Addr 14` sniff sync.
+- **Multi-chunk Response Offset Mapping:** Tracked exact `(start_addr, count)` per request with unique byte-count fallbacks so extended `0x04` chunks never overwrite primary registers.
+
 ## [v1.1.4] - 2026-06-16
 ### Fixed
 - **MQTT LWT (Last Will and Testament)**: Added MQTT Last Will. If the add-on is uninstalled, stops, or crashes without providing new info, the broker will automatically mark all entities as `Unavailable` instead of displaying stale retained values (like the bugged 5.5%).
